@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ErtanLabs • Your first cartoon</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1016;--card:#151e27;--aqua:#86f0d6;--muted:#b0c2ce}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#eff6f8;font:16px/1.55 'Segoe UI',system-ui,sans-serif}
+main{max-width:850px;margin:auto;padding:42px 22px 66px}header,section .line,button{display:flex;align-items:center;justify-content:space-between;gap:12px}header{border-bottom:1px solid #2a3945;padding-bottom:22px;font-weight:700}
+header span{color:var(--aqua)}h1{font-size:clamp(33px,6vw,58px);line-height:1.08;letter-spacing:-.05em;margin:42px 0 10px}h2{font-size:23px;letter-spacing:-.5px;line-height:1.25;margin:0}
+p{margin:13px 0;color:var(--muted)}strong{color:#fff}a{color:var(--aqua)}.go,button{font:inherit;display:inline-flex;align-items:center;padding:10px 16px;border-radius:9px;border:none;text-decoration:none;font-size:14px;font-weight:700;cursor:pointer;background:var(--aqua);color:#061817}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #ffae57;outline-offset:4px}section{margin:22px 0;padding:26px;background:var(--card);border:1px solid #283643;border-radius:18px}
+h2 b{font-size:17px;color:#ffae57;font-family:monospace;margin-right:14px}code,pre{font:15px/1.55 Consolas,monospace;overflow-wrap:anywhere}code{color:#fdd2a5}pre{margin:13px 0;white-space:pre-wrap;padding:17px;background:#080f15;border-radius:11px;color:#d8f8f0}
+button{background:#243f43;color:var(--aqua);display:inline-flex}button:hover{background:#345258}details{border-top:1px solid #2c3a44;padding:19px 0}summary{font-weight:700;cursor:pointer}small{color:var(--muted)}section p:last-child{margin-bottom:0}#status{position:fixed;bottom:14px;right:14px;background:#153633;color:white;border-radius:8px}#status:not(:empty){padding:11px 18px}
+</style></head>
+<body><main><header><div><span>ErtanLabs</span> / What If</div><a href="Cast_Studio_EN.html" target="_blank" rel="noopener" class="go">Open Cast Studio ↗</a></header>
+<h1>Your first cartoon</h1>
+<p>Extract the entire starter kit first. Use desktop Chrome for the studio. Claude writes the story. Your computer draws and saves the movie.</p>
+<section><h2><b>01</b>Attach one file</h2>
+<p>Start a <a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">new chat in Claude</a>. Click <strong>+ → Upload</strong>. If your menu says <strong>Add files or photos</strong>, choose that option. Select <code>ErtanLabs-What-If.txt</code> from the extracted folder, then click <strong>Open</strong>. Wait for the attachment to appear. Keep Cast Studio on this computer.</p>
+<pre>Read the attached guide. Give me ten original story ideas in English. Start each one with “What if...?” Change one everyday rule. Add one sentence to set up the problem. Keep the ending a secret and wait for me to choose.</pre><button>Copy idea prompt</button>
+<p>This attachment applies to the current chat. Attach it again for a new conversation or use the optional skill installation below.</p></section>
+<section><h2><b>02</b>Pick one idea and a cast</h2>
+<p>In <a href="Cast_Studio_EN.html" target="_blank" rel="noopener">Cast Studio</a>, try <strong>Donut short</strong>. Choose <strong>Partner</strong>, then switch between Round and Fox. Select <strong>Export cast</strong> and attach <code>ErtanLabs-Cast.json</code> to the same chat. You can skip this step and let Claude choose the characters.</p>
+<p>Change the idea number in the next message to match your choice.</p>
+<pre>Use idea number 4. Keep my attached cast if I supplied one. Make a new 20-second silent cartoon at 30 fps. Give the lead a prop, let a friend react, and finish on a visual surprise. Return the complete movie.json for ErtanLabs Cast Studio, including both cast and story. If you cannot create a downloadable file, return one JSON code block I can copy.</pre><button>Copy movie prompt</button></section>
+<section><h2><b>03</b>Preview the action</h2>
+<p>Open <a href="Cast_Studio_EN.html" target="_blank" rel="noopener">Cast Studio</a> in desktop Chrome and click <strong>Open movie</strong>.</p>
+<p><strong>Got a file?</strong> Download it from Claude, then click <strong>Choose movie.json</strong> in the studio and select it.</p>
+<p><strong>Got a code block?</strong> Copy just the JSON, from the first <code>{</code> to the last <code>}</code>. Leave out the explanation. Paste it into <strong>Or paste the JSON from your chat</strong> in the studio.</p>
+<p>Click <strong>Preview movie</strong> and press Play. Check the first frame and the moment each character reaches for an object.</p>
+<p>To revise a shot, give Claude a timestamp and describe what you see. For example, “At 9.8 seconds the hand misses the post. Keep the hand on the post until release. Return the complete corrected movie.json.” If the studio flags a problem, paste the error into the same chat and ask for the entire corrected file.</p>
+<p>To check your setup without using a chat, open <code>Extras/Lunch-example.json</code> from the same dialog.</p></section>
+<section><h2><b>04</b>Save the MP4</h2>
+<p>Click <strong>Export MP4</strong>. Try 720p for a quick check or 1080p for Full HD. Click <strong>Render MP4</strong>, keep the tab open, then click <strong>Save MP4</strong>. The file goes to your normal downloads folder unless your browser asks where to save it.</p>
+<p>Browser export supports landscape video. It needs WebGL 2 and a browser that can encode H.264. Narrated exports also require AAC. If your device cannot encode, try a current desktop Chrome installation on a compatible computer.</p></section>
+<details><summary>Optional • Install the skill once in Claude</summary>
+<p>Check that file creation and code execution are enabled in your Claude account. Go to <a href="https://claude.ai/plugins" target="_blank" rel="noopener noreferrer">Plugins</a>, select <strong>Add → Upload plugin</strong>, then choose <code>Extras/ErtanLabs-Skill.zip</code>. Keep this inner ZIP intact. If you see Customize instead, follow <strong>Customize → Skills → + → Create skill → Upload a skill</strong>. Organization settings can restrict installation.</p>
+<p>Start a new chat and ask Claude to use ErtanLabs What If. You can use the same prompts, replacing “Read the attached guide” with “Use the ErtanLabs What If skill”. The animation studio still runs on your computer.</p></details>
+<details><summary>Optional • Add timed narration</summary>
+<p>Start with your own or a licensed recording. Export the final take as a 48 kHz, 16-bit PCM WAV. Get word-level timings from your recording tool in seconds. Each item needs <code>word</code>, <code>start</code> and <code>end</code>. Keep the original lead-in. The studio does not create the recording or transcribe it for you.</p>
+<p>Open <a href="Extras/review.html" target="_blank" rel="noopener">review.html</a>, select your audio and word timings, then listen, correct and approve every word. Download <code>words.json</code>. Only share word times and text with Claude if you are comfortable sending them. Ask for a narrated movie.json using those exact words and cue occurrences. Use the original audio file locally.</p>
+<p>Choose <strong>Open movie → Include reviewed narration</strong>. Select the story, original WAV and reviewed words.json. Preview and check the action against the sound before you export. If you change the recording, review the new word timings again.</p></details>
+<small>Check your final picture, audio and permissions before publishing. For current Claude menus see <a href="https://support.claude.com/en/articles/8241126-upload-files-to-claude">file attachments</a> and <a href="https://support.claude.com/en/articles/12512180-use-skills-in-claude">custom skills</a>.</small></main>
+<div role="status" id="status"></div><script>
+document.querySelectorAll('button').forEach(b=>b.onclick=async()=>{
+ const pre=b.previousElementSibling,el=document.getElementById('status');
+ try{await navigator.clipboard.writeText(pre.innerText);el.textContent='Copied. Paste into Claude.'}
+ catch{const sel=getSelection();sel.removeAllRanges();const r=document.createRange();r.selectNodeContents(pre);sel.addRange(r);el.textContent='Text selected. Press Ctrl+C or Command+C.'}
+ setTimeout(()=>el.textContent='',3000)
+})
+</script></body></html>

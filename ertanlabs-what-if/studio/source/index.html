@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>ErtanLabs / Cast Studio</title>
+  <link rel="stylesheet" href="./studio.css">
+  <script type="importmap">
+    {"imports":{"three":"./node_modules/three/build/three.module.js"}}
+  </script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" class="symbols">
+  <symbol id="clip" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 9 5 3-5 3z"/></symbol>
+  <symbol id="wave" viewBox="0 0 24 24"><path d="M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4"/></symbol>
+  <symbol id="open" viewBox="0 0 24 24"><path d="M3 17V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2M3 18l2.6-6.5a1 1 0 0 1 1-.7h14.7a1 1 0 0 1 1 1.3l-2.6 6.7a2 2 0 0 1-1.9 1.2H5a2 2 0 0 1-2-2Z"/></symbol>
+  <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></symbol>
+  <symbol id="undo" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 2 8"/></symbol>
+  <symbol id="mix" viewBox="0 0 24 24"><path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3c1.5 0 2.5-1 3.7-2.6m4.6-6.8C15.5 7 16.5 6 18 6h3m-3-3 3 3-3 3"/></symbol>
+  <symbol id="again" viewBox="0 0 24 24"><path d="M3 13V9a3 3 0 0 1 3-3h13l-3.5-3.5M21 11v4a3 3 0 0 1-3 3H5l3.5 3.5M19 6l-3.5 3.5M5 18l3.5-3.5"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l13-8z" fill="currentColor"/></symbol>
+  <symbol id="prev" viewBox="0 0 24 24"><path d="M5 5v14M18 5l-9 7 9 7z" fill="currentColor"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="M19 5v14M6 5l9 7-9 7z" fill="currentColor"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7" stroke-width="3"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></symbol>
+</svg>
+<header>
+  <nav aria-label="Cast files">
+    <h1><svg width="27" height="28" viewBox="0 0 29 30" fill="currentColor" aria-hidden="true"><path d="M6 2h22l-4 6H2zm0 10h18l-4 6H2zm0 10h22l-4 6H2z"/></svg>ErtanLabs<span>/</span><b>Cast Studio</b></h1>
+    <button id="donuts" title="Try the donut short" aria-label="Donut short"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M7 10l1 -2 M14 6l2 1 M14 18l2 -2 M7 15l1 1"/></svg><span>Donut short</span></button>
+    <button id="openFilm" title="Open compiled.json" aria-label="Open film"><svg><use href="#clip"/></svg><span>Open film</span></button>
+    <input id="filmFile" type="file" accept=".json,application/json" hidden>
+    <button id="load" title="Open cast JSON" aria-label="Open cast JSON"><svg><use href="#open"/></svg><span>Open cast</span></button>
+    <input id="file" type="file" accept=".json,application/json" hidden>
+    <button class="primary" id="export" title="Export cast JSON" aria-label="Export cast JSON"><svg><use href="#save"/></svg><span>Export cast</span></button>
+  </nav>
+</header>
+<main>
+  <section id="player" aria-label="Animation preview">
+    <div id="project" hidden>
+      <strong id="title"></strong>
+      <button id="loadWav" title="Load the WAV used for this film"><svg><use href="#wave"/></svg><span>Load WAV</span></button>
+      <input id="wavFile" type="file" accept=".wav,audio/wav" hidden>
+      <button id="backDemo"><svg><use href="#undo"/></svg>Back to demo</button>
+    </div>
+    <div class="stage">
+      <canvas id="film" width="1920" height="1080" aria-label="Animation"></canvas>
+      <p id="failure" role="alert" hidden>Preview unavailable. Open this file in a browser with WebGL 2 enabled.</p>
+    </div>
+    <div class="controls">
+      <input type="range" id="timeline" aria-label="Frame" min="0" max="452" value="0" step="1">
+      <div class="buttons">
+        <button id="back" title="Previous frame" aria-label="Previous frame"><svg><use href="#prev"/></svg></button>
+        <button id="toggle" title="Pause" aria-label="Pause"><svg><use href="#pause"/></svg></button>
+        <button id="forward" title="Next frame" aria-label="Next frame"><svg><use href="#next"/></svg></button>
+        <div class="time"><span id="time">00:00.00</span> / <span id="duration">00:15.10</span></div>
+        <span id="frame">Frame 000</span>
+        <small id="rate">30 fps · Silent</small>
+        <button id="loop" title="Loop" aria-label="Loop" aria-pressed="true"><svg><use href="#again"/></svg></button>
+        <button id="full" title="Full screen" aria-label="Full screen"><svg><use href="#expand"/></svg></button>
+      </div>
+    </div>
+  </section>
+  <aside>
+    <div class="heading">
+      <h2>Character</h2>
+      <button id="reset" title="Reset character" aria-label="Reset character"><svg><use href="#undo"/></svg></button>
+      <button id="shuffle"><svg><use href="#mix"/></svg>Shuffle</button>
+    </div>
+    <div class="roles" role="group" aria-label="Character">
+      <button data-role="lead" aria-pressed="true">Lead</button>
+      <button data-role="partner" aria-pressed="false">Partner</button>
+      <button data-role="visitor" aria-pressed="false">Visitor</button>
+    </div>
+    <div class="style-row">
+      <span id="style-label">Style</span>
+      <div class="styles" role="group" aria-labelledby="style-label">
+        <button data-style="round" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M8.5 11v2m7-2v2m-5 3q1.5 1 3 0"/></svg>Round</button>
+        <button data-style="classic" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11Q1 6 7 4l-1-2 6 1q9-1 9 8v3c0 5-4 7.5-9 7.5S3 19 3 14Zm0 0 4-3q3 2 7-1 2 3 7 3M8.5 12v2m7-2v2m-5 3q1.5 1 3 0"/></svg>Classic</button>
+        <button data-style="cat" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 13V3l5.5 3q3.5-1.2 7 0L21 3v10c0 5-3.8 8-9 8s-9-3-9-8ZM8 11v1m8-1v1m-5 2h2l-1 1zM1 14l4 .5M1 17l4-1m18-2-4 .5m4 2.5-4-1"/></svg>Cat</button>
+        <button data-style="fox" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 10-2-8 7 4.5a10 10 0 0 1 6 0L22 2l-2 8 2 4-10 8-10-8Zm-2 4q7-1 10 6 3-7 10-6M8 11l1 1m7-1-1 1m-4 7h2"/></svg>Fox</button>
+      </div>
+    </div>
+    <fieldset id="haircut"><legend>Haircut</legend><div id="cuts"></div></fieldset>
+    <div id="colors"></div>
+  </aside>
+</main>
+<div role="status" id="status"></div>
+<script type="module">
+const $ = selector => document.querySelector(selector);
+const all = selector => [...document.querySelectorAll(selector)];
+const icon = id => '<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
+const haircuts = {
+  sweep: 'M11 25Q5 15 14 9L9 7Q17 6 22 3Q35 -1 41 10Q47 14 42 26L36 16Q26 25 13 19Z',
+  curl: 'M11 26Q2 25 7 17Q3 11 11 9Q12 2 20 5Q26 -2 32 4Q40 1 42 10Q51 13 45 20Q46 25 41 26L38 18Q31 22 28 17Q23 23 18 18Q14 21 12 20Z',
+  bob: 'M7 35Q10 30 9 21Q7 3 26 3Q44 3 43 21Q42 29 46 35L38 37L36 17L32 21L16 21L15 34Z',
+  crop: 'M10 24Q8 4 23 4L32 5Q44 6 42 23L38 22L36 15L17 15L14 23Z',
+  smooth: ''
+};
+const palettes = {
+  coat: ['#ff4c28','#0bb4ac','#6950ef','#ffb326','#3576c7','#d64a8c'],
+  hair: ['#302450','#4d3028','#812942','#eb713c','#e8bb65','#a7afba'],
+  skin: ['#fffbff','#fff9ed','#fff2ce','#ffc490','#d79464','#a96347','#57332c']
+};
+const names = { coat:'Jacket', hair:'Hair', skin:'Skin tone' };
+const roles = ['lead','partner','visitor'];
+const animalStyles = ['cat','fox'];
+const animalNames = { ...names, hair:'Fur', skin:'Muzzle' };
+const styles = ['round','classic',...animalStyles];
+const keys = Object.keys(palettes);
+const cuts = Object.keys(haircuts);
+const hex = /^#[\da-f]{6}$/i;
+let fps = 30, count = 453;
+let movie, cast, defaults, role = 'lead', frame = 0, running = false, loop = true, started, raf;
+let demo, demoCast, data, audio, speaker, sound, version=0;
+let notice;
+function message(text){
+  clearTimeout(notice);
+  $('#status').textContent = text;
+  notice = setTimeout(() => $('#status').textContent = '', 3200);
+}
+function stamp(s){
+  const ticks=Math.round(s*100);
+  return String(Math.floor(ticks/6000)).padStart(2,'0')+':'+(ticks%6000/100).toFixed(2).padStart(5,'0');
+}
+function draw(n){
+  frame = Math.min(count-1,Math.max(0,n));
+  if(data){
+    data.cast=cast;
+    try{movie.draw(frame);}
+    catch{play(false);message('Cannot draw frame '+frame+'. Check the film and compile it again.');return;}
+  }else movie.draw(frame/fps,cast);
+  $('#timeline').value = frame;
+  $('#timeline').style.setProperty('--progress',(frame/Math.max(1,count-1)*100)+'%');
+  $('#time').textContent = stamp(frame/fps);
+  $('#frame').textContent = 'Frame '+String(frame).padStart(3,'0');
+}
+function tick(now){
+  if (!running) return;
+  const clock=sound?speaker.currentTime:now/1000;
+  const n = Math.max(0,Math.floor((clock-started)*fps));
+  if(n>=count){play(false);draw(loop?0:count-1);if(loop)play(true);return;}
+  if (n !== frame) draw(n);
+  if(running)raf = requestAnimationFrame(tick);
+}
+function play(on){
+  cancelAnimationFrame(raf);
+  if(sound){sound.stop();sound.disconnect();sound=null;}
+  running = on;
+  $('#toggle use').setAttribute('href',on?'#pause':'#play');
+  $('#toggle').title = on?'Pause':'Play';
+  $('#toggle').setAttribute('aria-label',$('#toggle').title);
+  if (on) {
+    if (frame===count-1) draw(0);
+    if(audio){
+      speaker.resume().catch(()=>{play(false);message('Click Play to start the audio.');});
+      sound=speaker.createBufferSource();
+      sound.buffer=audio;
+      sound.connect(speaker.destination);
+      started=speaker.currentTime-frame/fps;
+      sound.start(0,Math.min(audio.duration,frame/fps));
+    }else started = performance.now()/1000-frame/fps;
+    raf = requestAnimationFrame(tick);
+  }
+}
+function seek(n){play(false);draw(n);}
+function configurePlayback(){
+  $('#toggle').onclick = $('#film').onclick = () => play(!running);
+  $('#back').onclick = () => seek(frame-1);
+  $('#forward').onclick = () => seek(frame+1);
+  $('#timeline').oninput = event => seek(+event.target.value);
+  $('#loop').onclick = () => $('#loop').setAttribute('aria-pressed',loop=!loop);
+  $('#full').onclick = () => document.fullscreenElement?document.exitFullscreen():$('#player').requestFullscreen();
+  document.addEventListener('keydown',event=>{
+    if (event.altKey || event.ctrlKey || event.metaKey || event.target.matches('input, button')) return;
+    if (event.code==='Space') {event.preventDefault();play(!running);}
+    if (event.code==='ArrowLeft') seek(frame-1);
+    if (event.code==='ArrowRight') seek(frame+1);
+  });
+}
+function roleFrame(id){
+  if(!data)return Math.round(fps*({lead:2.77,partner:1.67,visitor:10.23})[id]);
+  const match=data.shots.find(s=>s.actors.some(a=>a.id===id));
+  if(!match)return -1;
+  return Math.floor((match.start+match.end-1)/2);
+}
+function inspect(){
+   if(data){
+     const here=data.shots.some(s=>s.start<=frame && frame<s.end && s.actors.some(a=>a.id===role));
+     play(false);
+     if(!here)frame=roleFrame(role);
+     return;
+   }
+   if(running || frame>=232 && frame<292 && role!=='lead' || frame>=355 || role==='partner'&&frame>=116 || role==='visitor'&&(frame<116||frame>=185&&frame<292)||role==='lead'&&frame>=292){
+     seek(Math.round(fps*({lead:2.77,partner:1.67,visitor:10.23})[role]));
+   }
+}
+function setupTools(){
+  for (const button of all('[data-role]')) button.onclick=()=>{
+    role = button.dataset.role;
+    play(false);
+    frame = roleFrame(role);
+    sync();
+  };
+  for (const button of all('[data-style]')) button.onclick=()=>{
+    inspect();
+    cast[role].style = button.dataset.style;
+    sync();
+  };
+  for (const cut of cuts){
+    const button = document.createElement('button');
+    button.dataset.cut = cut;
+    const head = cut==='smooth'
+      ? '<circle fill="var(--skin)" cx="26" cy="23" r="19"/>'
+      : '<path fill="var(--skin)" d="M9 24q-4 7 5 7Q15 41 26 42Q37 41 38 31Q48 29 42 24L40 13H12Z"/><path fill="var(--hair)" d="'+haircuts[cut]+'"/>';
+    button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 52 45">'+head+'<path stroke="#271f26" stroke-width="3" d="M21 26v1m10-1v1"/></svg>'+cut;
+    button.onclick=()=>{inspect();cast[role].cut=cut;sync();};
+    $('#cuts').append(button);
+  }
+  for (const key of keys) {
+    const group = document.createElement('fieldset');
+    group.innerHTML = '<legend></legend><output></output><div class="palette"></div>';
+    group.id = key;
+    group.style.setProperty('--swatches', palettes[key].length + 1);
+    for (const value of palettes[key]){
+      const button = document.createElement('button');
+      button.style.backgroundColor = value;
+      button.style.color = parseInt(value.slice(1,3),16)+parseInt(value.slice(3,5),16)*1.7 > 390 ? '#111a22':'white';
+      button.dataset.value = value;
+      button.innerHTML = icon('check');
+      button.onclick = ()=>{inspect();cast[role][key]=value;sync();};
+      group.querySelector('.palette').append(button);
+    }
+    const custom = document.createElement('label');
+    custom.innerHTML = icon('plus')+'<input type="color">';
+    custom.querySelector('input').oninput=e=>{inspect();cast[role][key]=e.target.value;sync();};
+    group.querySelector('.palette').append(custom);
+    $('#colors').append(group);
+  }
+  $('#shuffle').onclick = ()=>{
+    inspect();const pick = choices=>choices[Math.floor(Math.random()*choices.length)];
+    if(!animalStyles.includes(cast[role].style))cast[role].cut = pick(cuts.filter(c=>c!==cast[role].cut));
+    for(const key of keys)cast[role][key]=pick(palettes[key]);
+    sync();
+  };
+  $('#reset').onclick = ()=>{inspect();cast[role]=structuredClone(defaults[role]);sync();};
+}
+function sync(){
+  const actor = cast[role];
+  const animal = animalStyles.includes(actor.style);
+  const labels = animal ? animalNames : names;
+  $('#haircut').hidden = animal;
+  for(const b of all('[data-role]'))b.setAttribute('aria-pressed',b.dataset.role===role);
+  for(const b of all('[data-style]'))b.setAttribute('aria-pressed',b.dataset.style===(actor.style??'classic'));
+  for(const b of all('[data-cut]'))b.setAttribute('aria-pressed',b.dataset.cut===actor.cut);
+  for(const key of keys){
+    const value = actor[key].toLowerCase();
+    const group = $('#'+key);
+    const legend = group.querySelector('legend');
+    if(legend.textContent!==labels[key]){
+      legend.textContent = labels[key];
+      const title = 'Custom '+labels[key];
+      group.querySelector('label').title = title;
+      group.querySelector('input').setAttribute('aria-label',title);
+      for(const b of group.querySelectorAll('button')){
+        b.title = labels[key]+' '+b.dataset.value;
+        b.setAttribute('aria-label',b.title);
+      }
+    }
+    group.querySelector('output').textContent = value.toUpperCase();
+    group.querySelector('input').value = value;
+    for(const b of group.querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.value===value);
+    group.querySelector('label').style.backgroundColor = palettes[key].includes(value)?'transparent':value;
+    $('#cuts').style.setProperty('--'+key,value);
+  }
+  draw(frame);
+}
+function validate(data){
+  const exact = (obj,fields)=>obj && typeof obj==='object' && !Array.isArray(obj) &&
+    Object.keys(obj).length===fields.length && fields.every(k=>Object.hasOwn(obj,k));
+  if(!exact(data,roles)) throw Error();
+  for(const who of roles){
+    const a = data[who];
+    const fields=['cut',...keys];
+    if(a && Object.hasOwn(a,'style')){
+      if(!styles.includes(a.style)) throw Error();
+      fields.push('style');
+    }
+    if(!exact(a,fields) || !cuts.includes(a.cut) ||
+      !keys.every(k=>typeof a[k]==='string' && hex.test(a[k]))) throw Error();
+  }
+  return data;
+}
+function loadTimeline(next,film){
+  play(false);
+  if(data)movie.dispose?.();
+  else demoCast=cast;
+  version++;
+  data=next;
+  movie=film;
+  audio=null;
+  fps=data?.fps??30;
+  count=data?.frames??453;
+  frame=0;
+  cast=data?data.cast:demoCast;
+  $('#timeline').max=count-1;
+  $('#duration').textContent=stamp(count/fps);
+  $('#rate').textContent=fps+' fps · Silent';
+  $('#project').hidden=!data;
+  $('#donuts').hidden=!!data;
+  $('#title').textContent=typeof data?.title==='string'&&data.title.trim()?data.title:'Story preview';
+  $('#loadWav').hidden=!data?.audioSha256;
+  $('#loadWav span').textContent='Load WAV';
+  $('#loadWav').disabled=false;
+  for(const btn of all('[data-role]')){
+    btn.disabled=roleFrame(btn.dataset.role)<0;
+    btn.title=btn.disabled?'This role is absent from the film':'Show this character';
+  }
+  role=roles.find(id=>roleFrame(id)>=0);
+  sync();
+}
+function checkFilm(d){
+  if(!d || !Number.isSafeInteger(d.frames) || d.frames<1 || ![24,25,30,50,60].includes(d.fps) ||
+      !Array.isArray(d.shots)||!d.shots.length||
+      (d.audioSha256!=null && (typeof d.audioSha256!=='string'||!/^[a-f0-9]{64}$/.test(d.audioSha256))))throw Error();
+  let start=0, any=false;
+  for(const s of d.shots){
+    if(s.start!==start || !Number.isSafeInteger(s.end) || s.end<=s.start || !Array.isArray(s.actors))throw Error();
+    for(const a of s.actors){
+      if(!roles.includes(a.id) || !Object.hasOwn(d.cast,a.id))throw Error();
+      any=true;
+    }
+    start=s.end;
+  }
+  if(start!==d.frames || !any)throw Error();
+  for(const id of roles)if(!Object.hasOwn(d.cast,id))d.cast[id]=structuredClone(defaults[id]);
+  validate(d.cast);
+  return d;
+}
+function filmFiles(){
+  $('#openFilm').onclick=()=>$('#filmFile').click();
+  $('#donuts').onclick=async()=>{
+    if(data || $('#openFilm').disabled)return;
+    const token=version;
+    play(false);
+    $('#openFilm').disabled=$('#donuts').disabled=true;
+    try{
+      const [{example},{createStory}]=await Promise.all([import('./sample.js'),import('./story.js')]);
+      if(token!==version)return;
+      const d=checkFilm(structuredClone(example));
+      const next=createStory($('#film'),d);
+      next.draw(0);
+      loadTimeline(d,next);
+    }catch{
+      draw(frame);
+      message('Could not load the short. Check WebGL 2 support.');
+    }finally{
+      $('#openFilm').disabled=$('#donuts').disabled=false;
+    }
+  };
+  $('#backDemo').onclick=()=>loadTimeline(null,demo);
+  $('#filmFile').onchange=async e=>{
+    const file=e.target.files[0];
+    e.target.value='';
+    if(!file)return;
+    play(false);
+    const token=version;
+    $('#openFilm').disabled=true;
+    try{
+      if(file.size>32*1024*1024){message('This film file exceeds 32 MB.');return;}
+      const d=checkFilm(JSON.parse((await file.text()).replace(/^\uFEFF/,'')));
+      const {createStory}=await import('./story.js');
+      if(token!==version)return;
+      const next=createStory($('#film'),d);
+      next.draw(0);
+      loadTimeline(d,next);
+      message(d.audioSha256?'Film loaded. Select Load WAV to add the matching audio.':'Silent film loaded');
+    }catch{
+      draw(frame);
+      message('Unable to open this film. Choose compiled.json from your project.');
+    }finally{$('#openFilm').disabled=false;}
+  };
+  $('#loadWav').onclick=()=>$('#wavFile').click();
+  $('#wavFile').onchange=async e=>{
+    const file=e.target.files[0];
+    e.target.value='';
+    if(!file || !data?.audioSha256)return;
+    play(false);
+    const token=version;
+    $('#loadWav').disabled=true;
+    try{
+      if(!globalThis.crypto?.subtle){message('To verify audio, open Cast Studio locally or over HTTPS.');return;}
+      const bytes=await file.arrayBuffer();
+      const hash=await crypto.subtle.digest('SHA-256',bytes);
+      const value=Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('');
+      if(token!==version)return;
+      if(value!==data.audioSha256){message('Audio mismatch. Select the original WAV used to compile this film.');return;}
+      speaker??=new AudioContext();
+      const track=await speaker.decodeAudioData(bytes);
+      if(token!==version)return;
+      if(Math.abs(track.duration-count/fps)>1/fps+.001){message('WAV duration differs from the film. Recompile the timeline.');return;}
+      play(false);
+      audio=track;
+      $('#loadWav span').textContent='WAV verified';
+      $('#rate').textContent=fps+' fps · Audio';
+      message('Audio verified. Press Play to watch with sound.');
+    }catch{if(token===version)message('Unable to decode audio. Choose a PCM WAV.');}
+    finally{if(token===version)$('#loadWav').disabled=false;}
+  };
+}
+function files(){
+  filmFiles();
+  $('#load').onclick = ()=>$('#file').click();
+  $('#file').onchange = async e=>{
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      if(file.size>8192) throw Error();
+      cast = validate(JSON.parse((await file.text()).replace(/^\uFEFF/,'')));
+    }catch{message('Invalid cast. Choose a Cast Studio JSON file.');return;}
+    sync();message('Cast loaded');
+  };
+  $('#export').onclick = ()=>{
+    const link = document.createElement('a');
+    link.href=URL.createObjectURL(new Blob([JSON.stringify(cast,null,2)],{type:'application/json'}));
+    link.download='ErtanLabs-Cast.json';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+  };
+}
+try {
+  const {createFilm,defaultCast} = await import('./film.js');
+  demo = movie = createFilm($('#film'));
+  defaults = defaultCast;
+  cast = structuredClone(defaultCast);
+  configurePlayback();setupTools();files();sync();play(true);
+} catch(e) {
+  console.error(e);
+  $('#failure').hidden = false;
+}
+</script>
+</body>
+</html>

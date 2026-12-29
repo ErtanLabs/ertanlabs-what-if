@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; media-src blob:; base-uri 'none'; form-action 'none'">
+<title>Word timing review | ErtanLabs What If</title>
+<style>
+:root{color-scheme:dark;--bg:#09181f;--panel:#102630;--edge:#2b4651;--fg:#f1f6f6;--muted:#a3bdc5;--mint:#84e6c8;--orange:#ffb568;--error:#ffaaa4;--mono:"Cascadia Mono",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:1370px;margin:auto;padding:24px clamp(14px,3vw,44px)}
+h1,h2,p{margin:0}h1{font-size:clamp(25px,2.4vw,34px);letter-spacing:-.04em;font-weight:650}h2{font-size:17px;font-weight:600}
+button,input,select,.open{background:#152e39;color:inherit;border:1px solid #385863;border-radius:7px;font:inherit;padding:9px 13px;min-width:0}
+button,.open,select{cursor:pointer;font-weight:550}button:enabled:hover,.open:hover,select:hover{background:#224350;border-color:#6a8993}
+button:disabled,input:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,.open:focus-within{outline:2px solid var(--orange);outline-offset:3px}
+button.action{background:var(--mint);color:#0a2824;border-color:var(--mint)}button.action:enabled:hover{background:#acffe3}
+button.hot{background:var(--orange);border-color:var(--orange);color:#292017}button.hot:enabled:hover{background:#ffd098}
+.brand{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:700;color:var(--mint);margin-bottom:7px}
+.brand svg{width:27px;height:24px}.brand span{color:var(--muted);font-weight:400}
+.line,.group{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.line{justify-content:space-between}
+small,.dim{font-size:13px;color:var(--muted)}.mono,output,.timing,input[type=number]{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.sources{display:grid;grid-template-columns:1fr 1fr auto;gap:14px;margin:20px 0 8px}
+.source{display:flex;align-items:center;gap:13px;min-width:0}.filename{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.open{position:relative;flex:none}.open input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;padding:0}
+#message{min-height:26px;margin:8px 0 12px;font-size:14px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(292px,29%);gap:17px;align-items:start}
+.card{border:1px solid var(--edge);border-radius:13px;background:var(--panel);min-width:0;overflow:hidden}
+.editor{padding:clamp(13px,2vw,24px)}.compact button{padding:5px 11px;font-size:14px}
+#word{font-size:clamp(25px,3vw,38px);letter-spacing:-.03em;line-height:1.25;overflow-wrap:anywhere;min-height:46px;margin-top:7px}
+#position,.kicker{font-size:12px;letter-spacing:.09em;color:var(--mint);font-weight:700;text-transform:uppercase}
+#status{font-size:13px;color:var(--orange)}#status.ok,.ok{color:var(--mint)}.error{color:var(--error)!important}
+.view{margin-top:18px}.view .group{gap:7px}#zoomText{width:70px;text-align:center}
+canvas{display:block;width:100%;height:201px;background:#081921;border:1px solid var(--edge);border-radius:8px;margin:10px 0 4px;touch-action:pan-y}
+input[type=range]{display:block;margin:0;padding:0;border:0;width:100%;accent-color:var(--mint);height:16px}
+#pan{cursor:ew-resize}#pan:disabled{cursor:default}.help{margin:7px 0 12px;font-size:13px;color:var(--muted)}
+.timegrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.timegrid label{display:block;font-size:14px;font-weight:600;color:#d2e0e4;margin-bottom:7px}
+.adjust{display:flex;gap:6px}.adjust input{background:#0a1c24;width:100%;font-size:17px;padding:8px}.adjust button{padding:7px 9px;white-space:nowrap;font:14px var(--mono)}
+.timing{margin-top:7px;color:var(--orange);display:block;font-size:13px}
+.bottom{border-top:1px solid var(--edge);margin-top:17px;padding-top:16px}
+#validation{min-height:24px;margin-top:13px;font-size:14px}#listenHint{max-width:43ch}
+.sidebar{display:flex;flex-direction:column;height:660px}.sidehead{padding:18px 16px 12px}
+progress{height:6px;appearance:none;display:block;border:0;width:100%;margin:12px 0 16px;background:#29434c;border-radius:6px;overflow:hidden}
+progress::-webkit-progress-bar{background:#29434c}progress::-webkit-progress-value{background:var(--mint)}progress::-moz-progress-bar{background:var(--mint)}
+#search{width:100%;background:#0b1e27;font-size:14px;padding:8px 10px}
+#issues{color:var(--error);background:transparent;border:none;text-align:left;padding:6px 0 0;font-size:13px}
+#list{flex:1;overflow-y:auto;min-height:100px;padding:0 8px 10px;scrollbar-color:#365763 transparent;overflow-anchor:none}
+#list .empty{padding:16px 10px;color:var(--muted);font-size:14px}
+.entry{display:grid;grid-template-columns:32px 1fr 62px 20px;gap:7px;align-items:center;text-align:left;width:100%;padding:10px 8px;border-radius:6px;border:0;background:transparent;font-size:14px}
+.entry[aria-current=true]{background:#213f4c;box-shadow:inset 3px 0 var(--orange)}
+.entry .label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.entry .mark{color:var(--muted);text-align:center}
+.entry time,.entry .index{font:13px var(--mono);color:var(--muted)}.entry time{text-align:right}.entry .mark.ok{color:var(--mint)}
+footer{margin:18px 0 0;color:var(--muted);font-size:13px}
+code{font-family:var(--mono);color:#bbddd8;word-break:break-word}summary{cursor:pointer;color:#cedde1}details p{padding:8px 0 4px}
+[hidden]{display:none!important}
+@media(max-width:1000px){.layout{grid-template-columns:1fr}.sidebar{height:370px}.sources{grid-template-columns:1fr 1fr}.sources>label{grid-column:1/-1}.editor{padding:17px}}
+@media(max-width:610px){main{padding-top:16px}.sources,.timegrid{grid-template-columns:1fr;gap:12px}.source{display:grid;grid-template-columns:120px 1fr}.open{text-align:center}.editor{padding:12px}.compact button{padding:6px 9px}canvas{height:165px}.line,.group{gap:8px}.heading{align-items:start}.heading .group{width:100%;justify-content:space-between}.bottom .group{margin-top:5px}button,select,.open{font-size:14px}#word{min-height:36px}}
+</style>
+</head>
+<body>
+<main>
+<header class="line heading">
+<div>
+<div class="brand"><svg viewBox="0 0 28 24" aria-hidden="true"><path d="M2 9v6m6-10v14m6-17v20m6-16v12m6-9v6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>ErtanLabs <span>/ What If</span></div>
+<h1>Word timing review</h1>
+</div>
+<div class="group"><small>Offline · Files stay on this device</small><button class="action" id="download" disabled>Download words.json</button></div>
+</header>
+<section class="sources" aria-label="Recording and timing inputs">
+<div class="source"><label class="open">Open audio<input id="audioFile" type="file" accept=".wav,audio/wav,audio/x-wav" aria-label="Open final narration"></label><span class="dim filename" id="audioName">Final narration</span></div>
+<div class="source"><label class="open">Open JSON<input id="jsonFile" type="file" accept=".json,application/json" aria-label="Open word times"></label><span class="dim filename" id="jsonName">Word timestamps</span></div>
+<label class="group">Frame rate <select id="fps"><option>24</option><option>25</option><option selected>30</option><option>50</option><option>60</option></select> fps</label>
+</section>
+<p class="error" id="binding" role="alert" hidden></p>
+<p id="message" class="dim" role="status">Choose the final narration and a JSON list of word times. Review each word before export.</p>
+<div class="layout">
+<section class="card editor" aria-label="Word editor">
+<div class="line"><span id="position">No word selected</span><span id="status">Waiting for files</span></div>
+<h2 id="word" dir="auto">Open a recording</h2>
+<div class="line view compact">
+<div class="group"><span class="kicker">Waveform</span><small id="spanText" class="mono"></small></div>
+<div class="group"><button id="zoomOut" aria-label="Zoom out" disabled>−</button><output id="zoomText">1×</output><button id="zoomIn" aria-label="Zoom in" disabled>+</button><button id="fit" disabled>Fit word</button></div>
+</div>
+<canvas id="wave" aria-label="Waveform with start and end boundaries. Use the time fields below to adjust."></canvas>
+<input id="pan" type="range" aria-label="Pan through recording" min="0" max="10000" value="0" disabled>
+<p class="help">Click the waveform to move the start. Shift-click to move the end. Drag the slider to pan.</p>
+<div class="line">
+<div class="group"><button class="hot" id="play" disabled>Play word</button><button id="context" disabled>Play with context</button><button id="stop" disabled>Stop</button></div>
+<output id="duration" class="dim"></output>
+</div>
+<div class="timegrid">
+<div><label for="start">Start in seconds</label><div class="adjust"><button data-edge="start" data-dir="-1" aria-label="Start one frame earlier" disabled>−1f</button><input type="number" id="start" step="any" min="0" inputmode="decimal" disabled><button data-edge="start" data-dir="1" aria-label="Start one frame later" disabled>+1f</button></div><output id="startFrame" class="timing"></output></div>
+<div><label for="end">End in seconds</label><div class="adjust"><button data-edge="end" data-dir="-1" aria-label="End one frame earlier" disabled>−1f</button><input type="number" id="end" step="any" min="0" inputmode="decimal" disabled><button data-edge="end" data-dir="1" aria-label="End one frame later" disabled>+1f</button></div><output id="endFrame" class="timing"></output></div>
+</div>
+<div id="validation" class="dim" role="status"></div>
+<div class="line bottom">
+<div class="group"><button id="prev" disabled>Previous</button><button id="next" disabled>Next</button></div>
+<button id="approve" class="action" disabled>Approve word</button>
+</div>
+<p class="help" id="listenHint">Finish listening to the selected range, then approve it.</p>
+</section>
+<aside class="card sidebar" aria-label="Words">
+<div class="sidehead">
+<div class="line"><h2>Transcript</h2><span id="count" class="dim">0 / 0 approved</span></div>
+<progress id="progress" value="0" max="1" aria-label="Word review progress"></progress>
+<input id="search" type="search" placeholder="Find a word" aria-label="Find a word" disabled>
+<button id="issues" hidden>Show first timing issue</button>
+</div>
+<div id="list"><p class="empty">The words will appear here in recording order.</p></div>
+</aside>
+</div>
+<footer><details><summary>Input format and timing rules</summary>
+<p>Use an array such as <code>[{"word":"Ready","start":0.32,"end":0.74,"estimated":true}]</code>. Times in seconds include any silence before the first word. Use one spoken word per entry. Adjacent words may touch but may not overlap. End times are exclusive.</p>
+<p>Frame numbers begin at zero. Each marker rounds to the nearest frame, with ties going to the later frame. The end marker can fall just past the last visible frame. The reported offset measures only this rounding. Confirm the actual movement in the finished video.</p>
+<p>Listen to each word, adjust its boundaries, then approve it individually. Replacing either file clears the review. Editing a boundary requires another listen. Download becomes available when every word is valid and approved. When available, the recording’s SHA-256 replaces the first entry’s <code>audio_sha256</code> value. If unavailable, that field is omitted. Other fields are preserved and approved entries have <code>estimated</code> set to <code>false</code>. Closing this page clears your session.</p>
+</details></footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), cv=$('wave'), g=cv.getContext('2d');
+const clamp=(n,min,max)=>Math.max(min,Math.min(max,n)), finite=Number.isFinite;
+let audioHash=null, audio=null, ac=null, source=null, words=[], pos=-1, states=[], issues=[], rows=[];
+let loadingAudio=false, loadingWords=false, audioError='', textError='', aVersion=0, jVersion=0;
+let left=0, span=1, baseSpan=1, playback=null, request=null, playVersion=0, pending=false;
+function fps(){return Number($('fps').value)}
+function frame(t){
+  const [raw,e='0']=String(t).split('e'), decimals=raw.split('.')[1]?.length || 0;
+  const shift=Number(e)-decimals;
+  const a=BigInt(raw.replace('.',''))*BigInt(fps())*10n**BigInt(Math.max(0,shift));
+  const b=10n**BigInt(Math.max(0,-shift));
+  return Number((2n*a+b)/(2n*b));
+}
+const time=t=>finite(t)?t.toFixed(3):'—';
+function frameLabel(t){
+  if(!finite(t)||t<0||!audio||t>audio.duration)return '—';
+  const f=frame(t),ms=(f/fps()-t)*1000;
+  return 'Frame '+f+'  ·  '+(ms>0?'+':'')+ms.toFixed(2)+' ms';
+}
+function selected(){return words[pos]}
+function busy(){return loadingAudio||loadingWords}
+function playable(w){
+  return !!(audio&&w&&finite(w.start)&&finite(w.end)&&w.start>=0&&w.end>w.start&&w.end<=audio.duration&&!busy());
+}
+function validate(){
+  issues=words.map(()=>[]);
+  words.forEach((w,i)=>{
+    const a=w.start,b=w.end, p=words[i-1], fail=s=>issues[i].push(s);
+    if(!finite(a)||!finite(b))fail('Enter both boundaries as numbers in seconds.');
+    else if(a<0||b<=a)fail('Start must be nonnegative and end must follow start.');
+    else if(audio&&b>audio.duration)fail('End exceeds the '+audio.duration.toFixed(6)+' s recording.');
+    else if(audio&&frame(a)/fps()>=audio.duration)fail('Start rounds beyond the last visible frame.');
+    if(p&&finite(a)&&finite(p.start)&&a<p.start){
+      fail('Out of order with word '+i+'.');
+      issues[i-1].push('Out of order with word '+(i+1)+'.');
+    }else if(p&&finite(a)&&finite(p.end)&&a<p.end){
+      fail('Overlaps word '+i+'.');
+      issues[i-1].push('Overlaps word '+(i+1)+'.');
+    }
+  });
+}
+function stopPlayback(){
+  ++playVersion;
+  if(source){source.onended=null;try{source.stop()}catch{}source.disconnect()}
+  source=null;pending=false;playback=null;
+  if(request!==null)cancelAnimationFrame(request);
+  request=null;$('stop').disabled=true;
+}
+function updateStatus(){
+  const w=selected(), st=states[pos], good=playable(w), ready=!!(audio&&words.length&&!busy());
+  const bad=issues.filter(x=>x.length).length, approved=states.filter(x=>x.approved).length;
+  $('count').textContent=approved+' / '+words.length+' approved';
+  $('progress').max=Math.max(1,words.length);$('progress').value=approved;
+  $('issues').hidden=!bad;$('issues').textContent=bad+' flagged '+(bad===1?'word':'words')+' · Show first issue';
+  $('download').disabled=!(ready&&!bad&&approved===words.length);
+  $('prev').disabled=pos<=0||busy();$('next').disabled=pos<0||pos>=words.length-1||busy();
+  $('play').disabled=$('context').disabled=!good;
+  $('stop').disabled=!(playback||pending);
+  $('approve').disabled=!(good&&!issues[pos].length&&st.heard&&!st.approved&&!playback&&!pending);
+  $('start').disabled=$('end').disabled=!ready;
+  document.querySelectorAll('[data-edge]').forEach(b=>b.disabled=!ready);
+  $('fit').disabled=!ready;$('zoomIn').disabled=!ready||span<=Math.min(.04,audio.duration)+1e-9;
+  $('zoomOut').disabled=!ready||span>=audio.duration-1e-9;
+  $('pan').disabled=!ready||span>=audio.duration-1e-9;
+  $('search').disabled=!words.length;
+  $('word').textContent=w?w.word:(audio?'Open word times':'Open a recording');
+  $('position').textContent=w?'Word '+(pos+1)+' of '+words.length:'No word selected';
+  $('duration').textContent=good?time(w.end-w.start)+' s selected':'';
+  const status=$('status');
+  status.className='';
+  if(!ready)status.textContent='Waiting for files';
+  else if(issues[pos].length){status.textContent='Check timing';status.className='error'}
+  else if(st.approved){status.textContent='Approved';status.className='ok'}
+  else if(st.heard)status.textContent='Ready for review';
+  else status.textContent='Not reviewed';
+  $('startFrame').textContent=w?frameLabel(w.start):'';
+  $('endFrame').textContent=w?frameLabel(w.end):'';
+  const msg=$('message');msg.className='dim';
+  const binding=$('binding');
+  binding.hidden=!audio||!!audioHash;
+  if(!binding.hidden)binding.textContent='No audio fingerprint. Only previews can use this download. Use a desktop browser with Web Crypto and reopen this exact WAV for HD or 4K.';
+  if(audioError||textError){msg.textContent=[audioError,textError].filter(Boolean).join(' ');msg.className='error'}
+  else if(busy())msg.textContent='Reading local files...';
+  else if(!ready)msg.textContent='Choose the final narration and a JSON list of word times. Review each word before export.';
+  else if(bad){msg.textContent='Resolve the flagged timings before export. Use the transcript to jump to each issue.';msg.className='error'}
+  else if(approved===words.length){msg.textContent='All words approved. Download words.json before closing this page.';msg.className='ok'}
+  else msg.textContent='Listen to the selected word. Check the edges against the waveform and approve only when they sound right.';
+  const v=$('validation');v.className='dim';
+  if(w&&issues[pos].length){v.className='error';v.textContent=issues[pos].join(' ')}
+  else if(w){
+    const before=words[pos-1],after=words[pos+1];
+    v.textContent=(before?'Previous end '+time(before.end)+' s':'Start of transcript')+'   /   '+(after?'Next start '+time(after.start)+' s':'End of transcript');
+  }else v.textContent='';
+  $('listenHint').textContent=playback?'Playing the selected audio.':st?.approved?'Approved. Changing a boundary requires a fresh review.':st?.heard?'Check the wording and timing. Approval moves to the next unreviewed word.':'Finish listening to the selected range, then approve it.';
+}
+function updateRows(){
+  rows.forEach((el,i)=>{
+    const bad=issues[i]?.length, ok=states[i].approved;
+    el.setAttribute('aria-current',String(i===pos));
+    el.querySelector('time').textContent=time(words[i].start);
+    const mark=el.querySelector('.mark');
+    mark.className='mark'+(bad?' error':ok?' ok':'');
+    mark.textContent=bad?'!':ok?'✓':'○';
+    el.title=words[i].word+' · '+(bad?issues[i].join(' '):ok?'Approved':'Needs review');
+  });
+}
+function makeList(){
+  const list=$('list');list.replaceChildren();$('search').value='';
+  rows=words.map((w,i)=>{
+    const b=document.createElement('button');b.className='entry';
+    b.innerHTML='<span class="index"></span><span class="label" dir="auto"></span><time></time><span class="mark"></span>';
+    b.querySelector('.index').textContent=i+1;b.querySelector('.label').textContent=w.word;
+    b.onclick=()=>selectWord(i);list.append(b);return b;
+  });
+  if(!words.length){
+    const p=document.createElement('p');p.className='empty';p.textContent='The words will appear here in recording order.';list.append(p);
+  }
+}
+function filterRows(){
+  const term=$('search').value.trim().toLocaleLowerCase();
+  rows.forEach((b,i)=>b.hidden=!words[i].word.toLocaleLowerCase().includes(term));
+}
+function review(){
+  validate();updateRows();updateStatus();draw();
+}
+function setView(mid,width){
+  if(!audio)return;
+  span=clamp(width,Math.min(.04,audio.duration),audio.duration);
+  left=clamp(mid-span/2,0,audio.duration-span);
+  $('pan').value=span>=audio.duration?0:Math.round(10000*left/(audio.duration-span));
+}
+function fit(){
+  if(!audio)return;
+  const w=selected(),a=finite(w?.start)?clamp(w.start,0,audio.duration):0;
+  const b=finite(w?.end)?clamp(w.end,a,audio.duration):a;
+  baseSpan=Math.min(audio.duration,Math.max(1.25,(b-a)*2.5));
+  setView((a+b)/2,baseSpan);
+}
+function selectWord(i){
+  stopPlayback();
+  pos=i>=0&&i<words.length?i:-1;
+  const w=selected();
+  for(const tag of ['start','end'])$(tag).value=finite(w?.[tag])?w[tag]:'';
+  fit();review();
+  if(w){
+    if(rows[pos].hidden){$('search').value='';filterRows()}
+    const list=$('list'),r=rows[pos].getBoundingClientRect(),l=list.getBoundingClientRect();
+    if(r.top<l.top||r.bottom>l.bottom)list.scrollTop+=r.top-l.top-l.height/2+r.height/2;
+  }
+}
+function resetReview(){
+  states=words.map(()=>({heard:false,approved:false}));
+  makeList();selectWord(words.length?0:-1);
+}
+function edit(edge,value,fromInput=false){
+  if(!audio||!selected()||busy())return;
+  stopPlayback();
+  selected()[edge]=value;selected().estimated=true;
+  if(!fromInput)$(edge).value=value;
+  states[pos]={heard:false,approved:false};
+  if(finite(value)&&(value<left||value>left+span))setView(value,span);
+  review();
+}
+function paintText(t,x,y,color,align='left'){
+  g.fillStyle=color;g.textAlign=align;g.font='12px Consolas,monospace';g.fillText(t,x,y);
+}
+function draw(){
+  const W=cv.clientWidth,H=cv.clientHeight;
+  if(!W||!H)return;
+  const scale=Math.min(2,window.devicePixelRatio||1);
+  if(cv.width!==Math.round(W*scale)||cv.height!==Math.round(H*scale)){cv.width=Math.round(W*scale);cv.height=Math.round(H*scale)}
+  g.setTransform(scale,0,0,scale,0,0);g.clearRect(0,0,W,H);
+  if(!audio){paintText('Waveform preview',W/2,H/2,'#a3bdc5','center');$('spanText').textContent='';$('zoomText').textContent='1×';return}
+  $('spanText').textContent=time(left)+' – '+time(left+span)+' s';
+  $('zoomText').textContent=(baseSpan/span).toFixed(baseSpan/span>=10?0:2)+'×';
+  const xx=t=>(t-left)/span*W, w=selected(),mid=H/2,amp=(H-60)/2;
+  const marks=Math.max(2,Math.floor(W/95));
+  for(let i=0;i<marks;i++){
+    const x=W*i/marks;g.fillStyle='#203644';g.fillRect(x,22,1,H-44);
+    paintText(time(left+span*i/marks),x+4,15,'#87a7b3');
+  }
+  g.fillStyle='#33505b';g.fillRect(0,mid,W,1);
+  if(w&&finite(w.start)&&finite(w.end)&&w.end>w.start){
+    const a=clamp(xx(w.start),0,W),b=clamp(xx(w.end),0,W);
+    g.fillStyle='#ffb5681c';g.fillRect(a,22,b-a,H-44);
+  }
+  const rate=audio.sampleRate,channel=audio.getChannelData(0);
+  const other=audio.numberOfChannels>1?audio.getChannelData(1):null;
+  for(let x=0;x<W;x++){
+    const a=Math.floor((left+x*span/W)*rate), b=Math.min(channel.length,Math.ceil((left+(x+1)*span/W)*rate));
+    let lo=0,hi=0;
+    for(let j=a;j<b;j++){lo=Math.min(lo,channel[j]);hi=Math.max(hi,channel[j]);if(other){lo=Math.min(lo,other[j]);hi=Math.max(hi,other[j])}}
+    const t=left+x*span/W;
+    g.fillStyle=w&&w.start<=t&&w.end>t?'#ffb568':'#73cfb7';
+    g.fillRect(x,mid-hi*amp,1,Math.max(1,(hi-lo)*amp));
+  }
+  if(w)for(const key of ['start','end']){
+    if(!finite(w[key]))continue;
+    const x=xx(w[key]);if(x<-.01||x>W+.01)continue;
+    g.fillStyle='#ffb568';g.fillRect(clamp(x-1,0,W-2),21,2,H-42);
+    paintText(key.toUpperCase(),clamp(x,25,W-25),key==='start'?H-7:32,'#ffd39e','center');
+  }
+  if(playback){
+    const cursor=xx(playback.from+ac.currentTime-playback.at);
+    g.fillStyle='#ffffff';g.fillRect(cursor,19,2,H-36);
+  }
+}
+function animate(){if(playback){draw();request=requestAnimationFrame(animate)}}
+async function listen(context=false){
+  if(!playable(selected()))return;
+  stopPlayback();const generation=playVersion;
+  const w=selected(),n=pos, margin=context ? 0.32 : 0;
+  const from=Math.max(0,w.start-margin),to=Math.min(audio.duration,w.end+margin);
+  pending=true;updateStatus();
+  try{
+    if(ac.state!=='running')await ac.resume();
+    if(generation!==playVersion)return;
+    const s=ac.createBufferSource();source=s;s.buffer=audio;s.connect(ac.destination);
+    playback={from,at:ac.currentTime};pending=false;
+    s.onended=()=>{
+      if(generation!==playVersion||pos!==n)return;
+      states[n].heard=true;stopPlayback();updateStatus();draw();
+    };
+    s.start(0,from,to-from);updateStatus();animate();
+  }catch{
+    if(generation!==playVersion)return;
+    stopPlayback();updateStatus();$('listenHint').textContent='Playback failed. Check the recording and try again.';
+  }
+}
+$('audioFile').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  const version=++aVersion;
+  loadingAudio=true;audioError='';audio=null;audioHash=null;stopPlayback();$('audioName').textContent=file.name;resetReview();
+  try{
+    if(!ac)ac=new AudioContext();
+    const raw=await file.arrayBuffer();
+    const header=new TextDecoder('ascii').decode(raw.slice(0,12));
+    if(!header.startsWith('RIFF')||header.slice(8)!=='WAVE')throw Error();
+    let digest=null;
+    try{
+      const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',raw));
+      digest=Array.from(hash,b=>b.toString(16).padStart(2,'0')).join('');
+    }catch{}
+    const result=await ac.decodeAudioData(raw);
+    if(version!==aVersion)return;
+    if(!finite(result.duration)||result.duration<=0)throw Error();
+    audioHash=digest;audio=result;$('audioName').textContent=file.name+' · '+time(audio.duration)+' s';
+  }catch{
+    if(version!==aVersion)return;
+    audioError='Could not decode audio. Choose an uncompressed WAV file.';$('audioName').textContent='No audio loaded';
+  }finally{
+    if(version===aVersion){loadingAudio=false;e.target.value='';resetReview()}
+  }
+};
+$('jsonFile').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  const version=++jVersion;
+  loadingWords=true;textError='';words=[];stopPlayback();$('jsonName').textContent=file.name;resetReview();
+  try{
+    const data=JSON.parse((await file.text()).replace(/^\uFEFF/,''));
+    if(version!==jVersion)return;
+    if(!Array.isArray(data)||data.length===0)throw Error('Use a nonempty JSON array of word times.');
+    const bad=data.findIndex(w=>!w||Array.isArray(w)||typeof w!=='object'||typeof w.word!=='string'||!(/[\p{L}\p{N}]/u.test(w.word))||/\s/u.test(w.word.trim()));
+    if(bad!==-1)throw Error('Entry '+(bad+1)+' needs one spoken word. Correct the JSON and reopen it.');
+    const precise=t=>finite(t)?Number(t.toFixed(9)):null;
+    words=data.map(w=>({...w,start:precise(w.start),end:precise(w.end),estimated:true}));
+    $('jsonName').textContent=file.name+' · '+words.length+' words';
+  }catch(err){
+    if(version!==jVersion)return;
+    textError=err instanceof SyntaxError?'Invalid JSON. Check the brackets, commas and quotation marks.':err.message;
+    $('jsonName').textContent='No word times loaded';
+  }finally{
+    if(version===jVersion){loadingWords=false;e.target.value='';resetReview()}
+  }
+};
+$('play').onclick=()=>listen();$('context').onclick=()=>listen(true);
+$('stop').onclick=()=>{stopPlayback();updateStatus();draw()};
+$('prev').onclick=()=>selectWord(pos-1);$('next').onclick=()=>selectWord(pos+1);
+$('issues').onclick=()=>selectWord(issues.findIndex(i=>i.length));
+$('search').oninput=filterRows;
+$('fps').onchange=review;
+$('fit').onclick=()=>{fit();updateStatus();draw()};
+function zoom(factor){setView(left+span/2,span*factor);updateStatus();draw()}
+$('zoomIn').onclick=()=>zoom(.5);$('zoomOut').onclick=()=>zoom(2);
+$('pan').oninput=e=>{left=Number(e.target.value)/10000*(audio.duration-span);draw()};
+for(const k of ['start','end'])$(k).oninput=e=>edit(k,finite(e.target.valueAsNumber)?e.target.valueAsNumber:null,true);
+document.querySelectorAll('[data-edge]').forEach(b=>b.onclick=()=>{
+  const edge=b.dataset.edge, old=selected()[edge]??0;
+  edit(edge,clamp(Number((old+Number(b.dataset.dir)/fps()).toFixed(9)),0,audio.duration));
+});
+cv.onclick=e=>{
+  if(!selected()||!audio)return;
+  const rect=cv.getBoundingClientRect(),t=left+(e.clientX-rect.left)/rect.width*span;
+  edit(e.shiftKey?'end':'start',clamp(Number(t.toFixed(6)),0,audio.duration));
+};
+$('approve').onclick=()=>{
+  if($('approve').disabled||!states[pos]?.heard||!playable(selected())||issues[pos].length)return;
+  states[pos].approved=true;selected().estimated=false;
+  const next=states.findIndex((s,i)=>i>pos&&!s.approved),remaining=states.findIndex(s=>!s.approved);
+  if(remaining!==-1)selectWord(next!==-1?next:remaining);else review();
+};
+$('download').onclick=()=>{
+  validate();updateStatus();
+  if($('download').disabled||words.some(w=>w.estimated))return;
+  const exported=words.map(w=>({...w}));
+  if(audioHash)exported[0].audio_sha256=audioHash;
+  else delete exported[0].audio_sha256;
+  const url=URL.createObjectURL(new Blob([JSON.stringify(exported,null,2)+'\n'],{type:'application/json'}));
+  const link=document.createElement('a');link.href=url;link.download='words.json';document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+};
+window.addEventListener('resize',draw);
+review();
+</script>
+</body>
+</html>

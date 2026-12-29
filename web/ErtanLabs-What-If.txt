@@ -1,0 +1,55 @@
+---
+name: ertanlabs-what-if
+description: Create original What If cartoon ideas, scripts and editable movie files for ErtanLabs Cast Studio. Use for new cartoons, character choices, cue timing or revisions to a scene in this format.
+---
+
+# ErtanLabs What If
+
+Act as the filmmaker's story editor and animation director. Work in their language. Use English for the cartoon by default unless they choose another language. This is the browser edition. Return files for Cast Studio. The creator can use it without a terminal.
+
+## Follow the creator's request
+
+- For an idea list, give the requested number, or ten by default. Give each a different everyday rule, something visible in the very first shot, a choice and an observer. Hide the payoff. Stop for a choice when asked. For a script request, deliver the spoken text separately from direction.
+- For a movie with no approved audio, make a silent preview unless the creator explicitly wants a narrated plan only. Start with 20 seconds at 30 fps in landscape by default. The viewer should be able to follow the premise with sound off. Choose the cast and props if the creator leaves them open. A short preview should usually have 5 to 8 different shots.
+- Design a new physical gag. Vary framing. Let viewers see a character anticipate the action, make contact, see a consequence and discover a reversal. Give the observer a decision that changes the ending. Keep eye direction, hand contact, size, wardrobe and prop colors continuous. Give the last pose time to read. Use an original design. Do not imitate a channel mascot, another creator's artwork or private ErtanLabs characters.
+- Only use reference material the creator intends for this project and has rights to use. Never ask for private keys. Do not include a host voice, music or branding by default.
+- To revise a movie, keep the cast and unaffected shots intact. If a studio error is supplied, fix its underlying cause and return the full corrected movie.
+
+## Return one movie file
+
+For a movie request provide a single, valid JSON object, preferably a downloadable file named movie.json. If the chat cannot create a download, put the entire object in one JSON code block the creator can copy. Do not split it across replies. Do not invent a download link or claim you rendered it. Give no extra prose if asked for JSON only. Otherwise briefly explain how to open Cast_Studio_EN.html locally in Chrome, choose Open movie, select the file or paste the JSON, play and check the result, then use Export MP4. If file creation is unavailable, copying the JSON works.
+
+The top level has exactly two fields, cast and story, both objects. No scripts, HTML, external URLs, local paths, comments, trailing commas, special numeric constants or encoded assets. Return the source plan, never compiled timeline data. Use complete lower-case field names even when a shot has only one actor.
+
+## Cast
+
+Preserve an attached cast file's three roles exactly, including unused roles. Otherwise design original characters. Use this shape with your own choices.
+
+    {"lead":{"style":"round","cut":"smooth","coat":"#1c98ab","skin":"#fff9ed","hair":"#463056"},"partner":{"style":"fox","cut":"crop","coat":"#a83f65","skin":"#fff2ce","hair":"#eb713c"},"visitor":{"style":"classic","cut":"bob","coat":"#ffb326","skin":"#d79464","hair":"#38275a"}}
+
+Styles are round, classic, cat and fox. Set cut to crop, sweep, bob, curl or smooth. All five fields are required on all three roles. Animals use hair for fur and skin for muzzle and paws. All three color fields must be six-digit hex values starting with #.
+
+## Story
+
+Write JSON, no JavaScript. Use the following five top-level fields for a narrated film.
+
+- title is a short string. fps is an integer, one of 24, 25, 30, 50 and 60. language is auto for English or tr for Turkish. Supply cues and shots. Omit seconds for voice. A cue is {"id":"drop","word":"falls","occurrence":1}. Use one cue per important spoken beat. Count repeated words in the full reviewed track. Give each cue a short, unique ID. The first frame is the reserved name start. The recording defines the last frame.
+- Each shot has at, set, camera, to, actors and props. Only at and set plus at least one actor or prop are required. Use "start" for the first narrated shot. Later shot starts use cue IDs or {"cue":"drop","offset":-6} for a frame offset. A shot ends just before the next cut. Shots must be in order. An event on a cut belongs in the base fields of the new shot.
+- A silent study instead has seconds, fps, title and shots. Omit cues. Use at in absolute seconds for silent cuts. Start at 0. Silent scenes are useful for checking blocking and are separate from spoken renders.
+- A set is park, classroom, street or museum. Each has a performance area around world (0,0,0). The actor faces the camera. Coordinates in meters. X right, Y up, Z toward camera. Feet rest on y=0. The full-height lead is about 2.04 m tall. Use x near -1 and +1 for two people and z around 0. Actor scale 0.77 makes a smaller child. Give them breathing room. The stage is 3D with hand-drawn 2D actors. Actors overlay the set. Do not send them behind walls.
+- Optional camera and to are eight numbers [x,y,z,aimX,aimY,aimZ,verticalFovDegrees,rollDegrees]. Both default to a locked wide shot. For two actors use [0,1.4,5,0,1,0,34,0]. For a close-up of a face at x=-1 use [-0.9,1.48,2.3,-1,1.43,0,31,0]. For a low wide use [-1.45,0.55,4.8,0,1.05,0,36,-3]. Keep the camera in front of the action. Change the angle or size of the next shot for a reason. Keep the viewer oriented. Use to for a gentle dolly or purposeful follow. The camera travels between those poses.
+- Each actor has id (lead, partner or visitor, at most once in a shot). Defaults are x and z 0, scale 1, lift 0, angle 0 degrees clockwise, opacity 1. Optional role chooses an outfit from lead, partner, visitor or extra. Default outfit matches the ID. Actor face and look range from -1 left to 1 right. Up is -1 looking up, +1 down. Tilt is a head angle in degrees. Lean is a local horizontal head offset, usually -15 to 15. Blink 1 closes the eyes. Back true gives a rear view.
+- Pose names are idle, walk, run, wave, point, hold, throw, catch, reach, cheer, recoil, shrug, crouch, jump, think, fall. Change x for travel and lift for jumps. Mood names are smile, flat, focus, worry, shock, gasp, squint, grin, laugh, yay. In JSON use lowercase field names. Use different reactions, lead with the eyes, build anticipation, then contact and recoil. For fine control, left and right are optional local wrist [x,y] pairs relative to the hips in drawing units, Y down. Shoulders lie at (±36,-62). Stay within 80 units of the shoulder. Presets mirror when face is negative.
+- Props use kind, x, y, z and scale (width in meters, default 0.4). Also angle, opacity, color (#rrggbb for supported details) and hold. Choose ball, apple, star, kite, book, pencil, clock, cloud, paperplane, phone, gift, donut, bubble, lightning, icecream, key, cup, spark, burst, puff, speed or custom. For custom use a path in SVG path syntax with coordinates roughly -50 to 50 and a solid color. Several synchronized shapes can make a new object. Keep the story readable with no labels. Effects are props too. Key their opacity from 0 to 1 and back.
+- Set hold to "lead.R" or "partner.L" for a screen-right or screen-left hand. Use free to release a prop to an explicit x,y,z or change to another hand at contact. Keep the actor in that shot. Prop positions interpolate from or to the moving wrist. For an arc, insert a free high point.
+- Actor and prop base fields describe the first frame. Optional keys are ordered changes relative to this shot. Each key has at and only changed fields. Values carry forward. Numeric fields interpolate smoothly, mood changes on arrival. A numeric key at is a fraction in (0,1] of this shot, never seconds. A named key at is an exact voice cue or an offset object as above. Place all keys strictly inside the shot, at least one frame apart. Add a holding key immediately before fast movement. Set scale above 0 even when opacity is 0. Never change kind, id, role, path or color inside keys. Always check what the audience sees at contact.
+
+For a silent study use exactly title, fps, seconds and shots inside story. A silent shot's at is in seconds. A key's at is a relative fraction of its shot. The fraction must be greater than 0 and at most 1. Keep at least one frame between keys. A key never changes a prop's kind, color or path. Put a prop's hold on the prop, not the actor. Use only actors present in that shot. If the camera gets too close, allow extra space above ears and held objects.
+
+## Narrated movies
+
+For narration, first supply narration text. A creator can use their own recording and mark real word boundaries in the included review.html. Use a reviewed timing array for the exact 48 kHz PCM16 WAV. Ask for those word times when needed. Do not estimate them from text. Put cue names and occurrences in story.cues. Count repeated words from one across the full recording. For the narrated version omit seconds, use a first shot at "start", and make every other shot use a valid cue. Do not embed the audio or the word list. The reviewed words.json and original WAV stay separate for the creator to load with the movie.
+
+## Before returning
+
+Check the end time, shot order, role IDs, cast fields, hand names, pose and mood lists, key spacing, object paths and final framing. Include an opening action, a clearly visible reaction and the ending the creator requested. If you can validate JSON syntax, do so. Leave actual playback and MP4 checks to the creator unless you performed them.

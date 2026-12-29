@@ -1,0 +1,23 @@
+{
+  "lead": {
+    "style": "round",
+    "cut": "sweep",
+    "coat": "#ffb326",
+    "hair": "#463056",
+    "skin": "#fffbff"
+  },
+  "partner": {
+    "style": "fox",
+    "cut": "crop",
+    "coat": "#6950ef",
+    "hair": "#f58238",
+    "skin": "#fffbff"
+  },
+  "visitor": {
+    "style": "cat",
+    "cut": "curl",
+    "coat": "#0bb4ac",
+    "hair": "#526681",
+    "skin": "#fff2ce"
+  }
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "ErtanLabs What If"
+  short_description: "Create original cartoons timed to a reviewed voice track"
+  default_prompt: "Use $ertanlabs-what-if to make an original 20-second silent cartoon with a new cast and render the MP4 locally."

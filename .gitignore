@@ -1,0 +1,13 @@
+node_modules/
+__pycache__/
+.venv/
+.env
+.env.*
+*.mp4
+*.wav
+*.mp3
+*.srt
+.DS_Store
+Thumbs.db
+work/
+test-film/
